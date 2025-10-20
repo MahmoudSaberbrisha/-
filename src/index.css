@@ -1,0 +1,947 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ERP Car Wash Management System Design System */
+
+/* Print Styles for Invoices */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+  
+  .print\:hidden {
+    display: none !important;
+  }
+  
+  /* Hide unnecessary elements when printing */
+  button, nav, aside, .no-print {
+    display: none !important;
+  }
+  
+  /* Ensure invoice content is visible */
+  .invoice-content {
+    display: block !important;
+    page-break-inside: avoid;
+  }
+  
+  /* Improve table printing */
+  table {
+    page-break-inside: auto;
+  }
+  
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+  
+  thead {
+    display: table-header-group;
+  }
+  
+  /* Ensure colors and backgrounds are printed */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+@layer base {
+  :root {
+    /* دقلوة - القهوة المميزة Brand Colors */
+    --background: 35 25% 98%;  /* كريمي فاتح جداً بدلاً من الأبيض الناصع */
+    --foreground: 25 40% 15%;
+
+    --card: 35 30% 97%;  /* كريمي فاتح للكروت */
+    --card-foreground: 25 40% 15%;
+
+    --popover: 35 30% 97%;  /* كريمي فاتح */
+    --popover-foreground: 25 40% 15%;
+
+    /* دقلوة Primary Colors - البني الداكن من الشعار (لون القهوة) */
+    --primary: 25 50% 30%;        /* #6B4423 - بني القهوة الغامق */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 25 55% 25%;   /* أغمق قليلاً عند التفاعل */
+    --primary-glow: 25 50% 40%;    /* أفتح قليلاً للتوهج */
+    
+    /* دقلوة Secondary Colors - الذهبي/الكريمي من الشعار */
+    --secondary-cyan: 35 65% 55%; /* #C4963E - ذهبي دافئ */
+    --secondary-cyan-foreground: 0 0% 100%;
+
+    /* Modern Secondary */
+    --secondary: 35 25% 95%;  /* كريمي فاتح */
+    --secondary-foreground: 25 50% 30%;
+
+    --muted: 35 25% 94%;  /* كريمي فاتح */
+    --muted-foreground: 25 30% 50%;
+
+    --accent: 35 40% 90%;         /* كريمي فاتح للأكسنت */
+    --accent-foreground: 25 50% 30%;
+
+    /* Status Colors متوافقة مع الهوية */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 35 25% 88%;  /* حدود بلون كريمي */
+    --input: 35 25% 90%;   /* خلفية الـ input بلون كريمي */
+    --ring: 35 65% 55%;
+
+    --radius: 0.75rem;
+
+    /* دقلوة Custom Gradients مستوحاة من ألوان القهوة */
+    --gradient-primary: linear-gradient(135deg, hsl(25 50% 30%), hsl(35 65% 55%));
+    --gradient-daglwa: linear-gradient(135deg, hsl(25 50% 30%), hsl(35 65% 55%));
+    --gradient-card: linear-gradient(145deg, hsl(35 25% 98%), hsl(35 30% 96%));
+    --gradient-hero: linear-gradient(135deg, hsl(25 50% 30%) 0%, hsl(25 50% 35%) 50%, hsl(35 65% 55%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(35 65% 55%), hsl(35 70% 60%));
+    --gradient-secondary: linear-gradient(135deg, hsl(25 45% 40%), hsl(25 50% 45%));
+
+    /* Shadows مع ألوان القهوة */
+    --shadow-elegant: 0 10px 30px -10px hsl(25 50% 30% / 0.3);
+    --shadow-cyan: 0 8px 25px -8px hsl(35 65% 55% / 0.3);
+    --shadow-soft: 0 4px 20px -4px hsl(25 30% 25% / 0.1);
+    --shadow-card: 0 2px 10px -2px hsl(25 30% 25% / 0.08);
+    --shadow-glow: 0 0 40px hsl(var(--primary) / 0.4);
+
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-spring: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+    --sidebar-background: 35 25% 96%;  /* كريمي فاتح للـ sidebar */
+    --sidebar-foreground: 25 50% 30%;
+    --sidebar-primary: 25 50% 30%;
+    --sidebar-primary-foreground: 35 25% 98%;
+    --sidebar-accent: 35 35% 90%;  /* كريمي للأكسنت */
+    --sidebar-accent-foreground: 25 50% 30%;
+    --sidebar-border: 35 25% 88%;  /* حدود كريمية */
+    --sidebar-ring: 35 65% 55%;
+  }
+
+  /* Enhanced Animation Utilities */
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in-up {
+    0% {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in-down {
+    0% {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in-left {
+    0% {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fade-in-right {
+    0% {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slide-in-right {
+    0% {
+      opacity: 0;
+      transform: translateX(20px);
+  /* Enhanced scrollbar for better UX */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: linear-gradient(to bottom, #f1f5f9, #e2e8f0);
+    border-radius: 10px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #64748b, #475569);
+    border-radius: 10px;
+    border: 2px solid #f1f5f9;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #475569, #334155);
+  }
+}
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+
+
+  
+
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .glass-effect {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .text-glow {
+    text-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+  }
+
+  .animated-gradient {
+    background: linear-gradient(
+      -45deg,
+      hsl(var(--primary)),
+      hsl(var(--secondary-cyan)),
+      hsl(var(--primary)),
+      hsl(var(--secondary-cyan))
+    );
+    background-size: 400% 400%;
+    animation: gradient-shift 3s ease infinite;
+  }
+
+  /* Progress Effects */
+  .progress-glow {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(255, 255, 255, 0.3),
+      transparent
+    );
+    animation: shimmer 2s infinite;
+  }
+
+  .status-indicator {
+    position: relative;
+  }
+
+  .status-indicator::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    animation: pulse-glow 2s infinite;
+  }
+
+  /* Hover Effects */
+  .hover-lift {
+    transition: all 0.3s ease-out;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .hover-glow {
+    transition: all 0.3s ease-out;
+  }
+
+  .hover-glow:hover {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+  }
+
+  .hover-scale {
+    transition: transform 0.2s ease;
+  }
+
+  .hover-scale:hover {
+    transform: scale(1.05);
+  }
+
+  .hover-scale:active {
+    transform: scale(0.95);
+  }
+
+  .hover-rotate:hover {
+    transform: rotate(6deg);
+    transition: transform 0.3s ease;
+  }
+
+  /* Toast Styles */
+  .toast-success {
+    border-left: 4px solid hsl(var(--success));
+    background: hsl(var(--success) / 0.1);
+    animation: bounce-in 0.6s ease-out;
+  }
+
+  .toast-error {
+    border-left: 4px solid hsl(var(--destructive));
+    background: hsl(var(--destructive) / 0.1);
+    animation: bounce-in 0.6s ease-out;
+  }
+
+  .toast-warning {
+    border-left: 4px solid hsl(var(--warning));
+    background: hsl(var(--warning) / 0.1);
+    animation: bounce-in 0.6s ease-out;
+  }
+
+  /* Loading Effects */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: hsl(var(--muted));
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(255, 255, 255, 0.6),
+      transparent
+    );
+    animation: shimmer 1.5s infinite;
+  }
+
+  .loading-dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .loading-dots > div {
+    width: 8px;
+    height: 8px;
+    background: hsl(var(--primary));
+    border-radius: 50%;
+    animation: bounce-scale 1.4s ease-in-out infinite;
+  }
+
+  .loading-dots > div:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  .loading-dots > div:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  /* Typewriter Effect */
+  .typewriter {
+    overflow: hidden;
+    border-right: 2px solid currentColor;
+    white-space: nowrap;
+    animation: typing 3s steps(30, end), blink-caret 0.75s step-end infinite;
+  }
+
+  /* Meter Fill */
+  .meter-fill {
+    transition: all 1000ms ease-out;
+  }
+
+  /* Advanced Interactive */
+  .magnetic:hover {
+    transform: translate(var(--mouse-x, 0), var(--mouse-y, 0)) scale(1.05);
+    transition: transform 0.3s ease-out;
+  }
+
+  /* Chart Animations */
+  .chart-animate {
+    animation-delay: calc(var(--index, 0) * 0.1s);
+  }
+
+  /* Focus Effects */
+  .focus-ring:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .dark {
+    /* Dark Mode for دقلوة - ثيم القهوة الداكن */
+    --background: 25 25% 10%;  /* بني داكن (قهوة محمصة) */
+    --foreground: 35 20% 95%;
+
+    --card: 25 20% 15%;  /* بني داكن */
+    --card-foreground: 35 20% 95%;
+
+    --popover: 25 20% 15%;  /* بني داكن */
+    --popover-foreground: 35 20% 95%;
+
+    --primary: 35 65% 55%;  /* ذهبي دافئ */
+    --primary-foreground: 25 25% 10%;
+
+    --secondary: 25 15% 18%;  /* بني داكن */
+    --secondary-foreground: 35 20% 95%;
+
+    --muted: 25 15% 18%;  /* بني داكن */
+    --muted-foreground: 35 15% 70%;
+
+    --accent: 35 40% 30%;  /* ذهبي داكن */
+    --accent-foreground: 35 20% 95%;
+
+    --border: 25 15% 25%;  /* بني داكن */
+    --input: 25 15% 25%;  /* بني داكن */
+    --ring: 35 65% 55%;
+
+    /* Dark Mode Status Colors */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Dark Mode Additional Colors */
+    --info: 200 85% 60%;
+    --info-foreground: 0 0% 100%;
+    --muted-accent: 25 20% 20%;
+    --muted-accent-foreground: 35 20% 85%;
+
+    /* Dark Sidebar - ثيم القهوة */
+    --sidebar-background: 25 30% 8%;  /* قهوة محمصة داكنة جداً */
+    --sidebar-foreground: 35 20% 90%;
+    --sidebar-primary: 35 65% 55%;  /* ذهبي */
+    --sidebar-primary-foreground: 25 30% 10%;
+    --sidebar-accent: 25 20% 18%;  /* بني داكن */
+    --sidebar-accent-foreground: 35 20% 90%;
+    --sidebar-border: 25 20% 20%;  /* بني داكن */
+    --sidebar-ring: 35 65% 55%;
+
+    /* Dark Mode Gradients - ثيم القهوة */
+    --gradient-primary: linear-gradient(135deg, hsl(25 30% 12%), hsl(35 40% 25%));
+    --gradient-daglwa: linear-gradient(135deg, hsl(25 30% 12%), hsl(35 50% 35%));
+    --gradient-card: linear-gradient(145deg, hsl(25 20% 15%), hsl(25 20% 18%));
+    --gradient-hero: linear-gradient(135deg, hsl(25 30% 12%) 0%, hsl(25 25% 18%) 50%, hsl(35 40% 30%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(35 50% 35%), hsl(35 55% 45%));
+    --gradient-secondary: linear-gradient(135deg, hsl(25 25% 20%), hsl(25 30% 25%));
+
+    /* Dark Mode Shadows مع ألوان القهوة */
+    --shadow-elegant: 0 10px 30px -10px hsl(25 30% 8% / 0.6);
+    --shadow-cyan: 0 8px 25px -8px hsl(35 40% 25% / 0.5);
+    --shadow-soft: 0 4px 20px -4px hsl(25 25% 15% / 0.4);
+    --shadow-card: 0 2px 10px -2px hsl(25 25% 15% / 0.3);
+    --shadow-glow: 0 0 40px hsl(35 65% 55% / 0.3);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    direction: rtl;
+  }
+
+  body {
+    @apply bg-background text-foreground font-['Cairo'];
+    font-feature-settings: "liga" 1, "calt" 1;
+  }
+
+  /* Arabic Typography */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-['Cairo'] font-semibold;
+  }
+
+      /* Custom Components */
+    .gradient-primary {
+      background: var(--gradient-primary);
+    }
+
+    .gradient-card {
+      background: var(--gradient-card);
+    }
+
+    /* Dark Mode Specific Components */
+    .dark .gradient-primary {
+      background: var(--gradient-primary);
+    }
+
+    .dark .gradient-card {
+      background: var(--gradient-card);
+    }
+
+    .dark .gradient-daglwa {
+      background: var(--gradient-daglwa);
+    }
+
+    .dark .gradient-hero {
+      background: var(--gradient-hero);
+    }
+
+    .dark .gradient-accent {
+      background: var(--gradient-accent);
+    }
+
+    .dark .gradient-secondary {
+      background: var(--gradient-secondary);
+    }
+
+  .shadow-elegant {
+    box-shadow: var(--shadow-elegant);
+  }
+
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+
+  .transition-spring {
+    transition: var(--transition-spring);
+  }
+
+  /* Simple Hover Effects */
+  .hover-lift {
+    @apply transition-all duration-200 ease-out;
+  }
+  
+  .hover-lift:hover {
+    @apply shadow-md;
+  }
+
+  /* Mobile Optimizations */
+  @media (max-width: 640px) {
+    /* تحسين الـ Touch targets للموبايل */
+    button, .button, [role="button"] {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    
+    /* تحسين المساحات للشاشات الصغيرة */
+    .card-mobile {
+      @apply p-3 m-2;
+    }
+    
+    /* تحسين النصوص للموبايل */
+    h1 { @apply text-xl; }
+    h2 { @apply text-lg; }
+    h3 { @apply text-base; }
+    
+    /* تحسين الأزرار للمس */
+    .mobile-button {
+      @apply py-3 px-4 text-base;
+    }
+  }
+
+  /* Tablet Optimizations */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    .tablet-grid {
+      @apply grid-cols-2;
+    }
+  }
+
+  /* Custom Scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-muted rounded-full;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-primary/30 rounded-full;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/50;
+  }
+
+
+  /* Safe Area Support لـ iOS */
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .safe-area-left {
+    padding-left: env(safe-area-inset-left);
+  }
+  
+  .safe-area-right {
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* Interactive Visual Effects */
+@layer utilities {
+  /* Hover Scale Effect */
+  .hover-scale {
+    @apply transition-transform duration-200 hover:scale-105;
+  }
+
+  /* Glow Effect */
+  .glow-primary {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+  }
+
+  .glow-secondary {
+    box-shadow: 0 0 20px hsl(var(--secondary-cyan) / 0.3);
+  }
+
+  /* Gradient Borders */
+  .gradient-border {
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary-cyan))) border-box;
+    border: 2px solid transparent;
+  }
+
+  /* Pulse Animation for Critical Items */
+  .pulse-critical {
+    animation: pulse-critical 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-critical {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    }
+    50% {
+      box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    }
+  }
+
+  /* Shimmer Loading Effect */
+  .shimmer {
+    background: linear-gradient(90deg, 
+      hsl(var(--muted)) 25%, 
+      hsl(var(--background)) 50%, 
+      hsl(var(--muted)) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  /* Smooth Bounce Animation */
+  .bounce-in {
+    animation: bounce-in 0.6s ease-out;
+  }
+
+  @keyframes bounce-in {
+    0% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Gradient Text */
+  .gradient-text {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary-cyan)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Card Hover Effects */
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
+  }
+
+  /* Button Ripple Effect */
+  .ripple {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ripple::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  .ripple:active::before {
+    width: 300px;
+    height: 300px;
+  }
+
+  /* Loading Spinner */
+  .spinner {
+    border: 2px solid hsl(var(--muted));
+    border-top: 2px solid hsl(var(--primary));
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Smooth Slide Animations */
+  .slide-up {
+    animation: slide-up 0.3s ease-out;
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .slide-in-left {
+    animation: slide-in-left 0.3s ease-out;
+  }
+
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Floating Animation */
+  .float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  /* Shake Animation for Errors */
+  .shake {
+    animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  @keyframes shake {
+    10%, 90% {
+      transform: translate3d(-1px, 0, 0);
+    }
+    20%, 80% {
+      transform: translate3d(2px, 0, 0);
+    }
+    30%, 50%, 70% {
+      transform: translate3d(-4px, 0, 0);
+    }
+    40%, 60% {
+      transform: translate3d(4px, 0, 0);
+    }
+  }
+}
+
+/* Advanced Tab Navigation Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tabGlow {
+  0% {
+    box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+  }
+  100% {
+    box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.4s ease-out;
+}
+
+.tab-glow {
+  animation: tabGlow 2s infinite;
+}
+
+/* Tab Content Transitions */
+.tab-content-enter {
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-content-enter-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Improved Hover Effects for Tabs */
+[data-state="inactive"]:hover {
+  transform: translateY(-2px);
+  transition: all 0.2s ease-out;
+}
+
+[data-state="active"] {
+  transform: scale(1.02);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Navigation Indicator Animation */
+.nav-indicator {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-indicator::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, #3b82f6, #6366f1);
+  transition: width 0.3s ease-out;
+}
+
+[data-state="active"] .nav-indicator::after {
+  width: 100%;
+}
+
+/* Enhanced Card Animations for Tab Content */
+.tab-card {
+  transition: all 0.3s ease-out;
+}
+
+.tab-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Stagger Animation for Multiple Cards */
+.stagger-animation > * {
+  opacity: 0;
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.stagger-animation > *:nth-child(1) { animation-delay: 0.1s; }
+.stagger-animation > *:nth-child(2) { animation-delay: 0.2s; }
+.stagger-animation > *:nth-child(3) { animation-delay: 0.3s; }
+.stagger-animation > *:nth-child(4) { animation-delay: 0.4s; }
+.stagger-animation > *:nth-child(5) { animation-delay: 0.5s; }
+
+/* Loading Skeleton Animation */
+@keyframes shimmer {
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
+}
+
+.skeleton {
+  animation: shimmer 1.2s ease-in-out infinite;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 400% 100%;
+}
